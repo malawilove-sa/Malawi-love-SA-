@@ -216,6 +216,10 @@ let sv=localStorage.getItem("ml_user");if(sv){try{me=JSON.parse(sv);if(me.id!=="
     <b>6. Delete Account:</b> You can delete your account anytime.<br><br>
     <b>7. Contact:</b> Contact us on Facebook Page - Malawi Love.
     </p>
-    <button onclick="document.getElementById('privacyBox').style.display='none'" style="width:100%;padding:12px;background:#E63946;color:white;border:none;border-radius:10px;font-weight:bold;">Close</button></body>
+    <button onclick="document.getElementById('privacyBox').style.display='none'" style="width:100%;padding:12px;background:#E63946;color:white;border:none;border-radius:10px;font-weight:bold;">Close</button> <script>
+function loadVIPProofs(){var box=document.getElementById('vipProofsList');if(!box)return;var proofs=JSON.parse(localStorage.getItem('vybz_vip_proofs')||'[]');if(proofs.length===0){box.innerHTML='<p>No proofs yet.</p>';return;}box.innerHTML=proofs.map(function(p,i){return '<div style="border:1px solid #ccc;padding:10px;margin:8px 0;border-radius:10px;background:white"><b>'+(p.name||'Unknown')+'</b><br><img src="'+p.img+'" style="width:100%;max-width:300px;border-radius:10px;margin:8px 0"><br><button class="btn pink" onclick="approveVIPProof('+i+')">✅ APPROVE & MAKE VIP</button> <button class="btn" onclick="rejectVIPProof('+i+')">❌ Reject</button></div>';}).join('');}
+function approveVIPProof(i){var proofs=JSON.parse(localStorage.getItem('vybz_vip_proofs')||'[]');var p=proofs[i];if(!p)return;var users=JSON.parse(localStorage.getItem('vybz_users')||'[]');for(var k=0;k<users.length;k++){if(users[k].name===p.name){users[k].vip=true;users[k].isVIP=true;}}localStorage.setItem('vybz_users',JSON.stringify(users));proofs.splice(i,1);localStorage.setItem('vybz_vip_proofs',JSON.stringify(proofs));alert('Approved! '+p.name+' is now VIP!');loadVIPProofs();}
+function rejectVIPProof(i){var proofs=JSON.parse(localStorage.getItem('vybz_vip_proofs')||'[]');proofs.splice(i,1);localStorage.setItem('vybz_vip_proofs',JSON.stringify(proofs));loadVIPProofs();}
+</script> </body>
 </html>
 <script>setInterval(()=>{let b=document.getElementById('proofBoxA');if(!b)return;let a=document.getElementById('viewAdmin');b.style.display=(a&&a.style.display!=='none')?'block':'none'},1000)</script>
