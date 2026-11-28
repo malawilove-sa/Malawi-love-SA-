@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+     <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,8 @@ body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px
 .card{background:#111;border:2px solid gold;border-radius:20px;padding:20px;max-width:420px;margin:auto}
 .plan{background:#222;padding:15px;border-radius:12px;margin:10px 0;text-align:left;border:2px solid #333;cursor:pointer}
 .plan.selected{border-color:gold;background:#2a2300}
+.methodBtn{background:#222;color:#fff;border:2px solid #333;padding:12px;border-radius:10px;flex:1;cursor:pointer;font-weight:bold}
+.methodBtn.selected{border-color:gold;background:#2a2300;color:gold}
 button{background:gold;color:#000;border:none;padding:15px;width:100%;border-radius:12px;font-weight:bold;font-size:18px;margin-top:15px;cursor:pointer}
 button:disabled{background:#555;color:#999}
 .box{background:#222;padding:15px;border-radius:12px;margin-top:15px;text-align:left}
@@ -41,9 +43,18 @@ Send to EITHER number, then upload screenshot HERE in the app. Vybz Team will AP
 </div>
 
 <div class="box">
-<b>YOUR NAME:</b>
+<b>1. HOW DID YOU PAY?</b>
+<div style="display:flex;gap:10px;margin-top:10px">
+<button type="button" class="methodBtn selected" id="btnMpamba" onclick="selectMethod('TNM Mpamba - 0886702139','btnMpamba')">TNM Mpamba</button>
+<button type="button" class="methodBtn" id="btnAirtel" onclick="selectMethod('Airtel Money - 0982113701','btnAirtel')">Airtel Money</button>
+</div>
+<b style="display:block;margin-top:15px">2. YOUR NAME:</b>
 <input id="userName" placeholder="Type your name as on Mpamba / Airtel">
-<b>UPLOAD PROOF SCREENSHOT:</b>
+<b style="display:block;margin-top:10px">3. NUMBER YOU SENT FROM:</b>
+<input id="senderNumber" placeholder="e.g. 088xxxxxxx - your Mpamba/Airtel number">
+<b style="display:block;margin-top:10px">4. TRANSACTION ID / REFERENCE:</b>
+<input id="txnId" placeholder="e.g. TXN123456 - from your SMS">
+<b style="display:block;margin-top:10px">5. UPLOAD PROOF SCREENSHOT:</b>
 <input type="file" id="proofFile" accept="image/*" onchange="showPreview(event)">
 <img id="preview">
 </div>
@@ -61,11 +72,17 @@ Check back in a few minutes.
 </div>
 <script>
 let chosen = 'Weekly - K2,000';
+let chosenMethod = 'TNM Mpamba - 0886702139';
 let proofImage = '';
 function selectPlan(name, el){
   chosen = name;
   document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
   el.classList.add('selected');
+}
+function selectMethod(name, btnId){
+  chosenMethod = name;
+  document.querySelectorAll('.methodBtn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById(btnId).classList.add('selected');
 }
 function showPreview(e){
   let file = e.target.files[0];
@@ -81,25 +98,27 @@ function showPreview(e){
 }
 function sendProof(){
   let name = document.getElementById('userName').value.trim();
+  let sender = document.getElementById('senderNumber').value.trim();
+  let txn = document.getElementById('txnId').value.trim();
   if(!name){ alert('Please type your name first dada'); return; }
+  if(!sender){ alert('Please type the number you sent FROM'); return; }
+  if(!txn){ alert('Please type your Transaction ID / Reference from SMS'); return; }
   if(!proofImage){ alert('Please pick your payment screenshot first'); return; }
   let btn = document.getElementById('sendBtn');
   btn.disabled = true;
   btn.innerText = 'SENDING...';
   let all = JSON.parse(localStorage.getItem('vybz_vip_proofs') || '[]');
-  // Also save to the key your Admin Panel uses
   let all2 = JSON.parse(localStorage.getItem('vybz_vip_requests') || '[]');
-  let req = { name: name, plan: chosen, proof: proofImage, time: new Date().toLocaleString(), status: 'pending', id: Date.now() };
+  let req = { name: name, plan: chosen, amount: chosen, method: chosenMethod, sender: sender, txn: txn, proof: proofImage, img: proofImage, time: new Date().toLocaleString(), date: new Date().toLocaleString(), status: 'pending', id: Date.now() };
   all.push(req);
   all2.push(req);
   localStorage.setItem('vybz_vip_proofs', JSON.stringify(all));
   localStorage.setItem('vybz_vip_requests', JSON.stringify(all2));
-  // Save for this user so Home knows they are waiting
   localStorage.setItem('vybz_my_vip_status', 'pending');
   localStorage.setItem('vybz_my_vip_name', name);
   document.getElementById('doneBox').style.display = 'block';
   btn.innerText = '✅ PROOF SENT IN APP';
-  alert('Proof sent in app! Vybz Team will approve you soon.');
+  alert('Proof sent in app! Plan: '+chosen+' | '+chosenMethod+' | TXN: '+txn);
 }
 </script>
 </body>
