@@ -1,11 +1,11 @@
-     <!DOCTYPE html>
+   <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP - Vybz Malawi</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px}
-.card{background:#111;border:2px solid gold;border-radius:20px;padding:20px;max-width:420px;margin:auto}
+body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:15px;margin:0}
+.card{background:#111;border:2px solid gold;border-radius:20px;padding:18px;max-width:420px;margin:auto}
 .plan{background:#222;padding:15px;border-radius:12px;margin:10px 0;text-align:left;border:2px solid #333;cursor:pointer}
 .plan.selected{border-color:gold;background:#2a2300}
 .methodBtn{background:#222;color:#fff;border:2px solid #333;padding:12px;border-radius:10px;flex:1;cursor:pointer;font-weight:bold}
@@ -13,35 +13,29 @@ body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px
 button{background:gold;color:#000;border:none;padding:15px;width:100%;border-radius:12px;font-weight:bold;font-size:18px;margin-top:15px;cursor:pointer}
 button:disabled{background:#555;color:#999}
 .box{background:#222;padding:15px;border-radius:12px;margin-top:15px;text-align:left}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;margin-top:10px;box-sizing:border-box}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;margin-top:8px;box-sizing:border-box;font-size:16px}
+.payRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111;padding:10px;border-radius:10px;margin-top:8px}
+.copyBtn{background:#333;color:gold;width:auto;padding:8px 14px;font-size:14px;margin:0}
 #preview{width:100%;border-radius:12px;margin-top:10px;display:none;border:2px solid gold}
 .success{background:#0a3d0a;border:2px solid #2ecc71;padding:15px;border-radius:12px;margin-top:15px;display:none}
+.bigName{color:gold;font-size:18px}
 </style>
 </head>
 <body>
 <div class="card">
 <h1>👑 VYBZ VIP - MALAWI 👑</h1>
 <p>FREE = 1 message per day ONLY<br>VIP = Unlimited messages every day</p>
-
-<div class="plan selected" onclick="selectPlan('Weekly - K2,000', this)">
-<b>Weekly VIP</b><br><h2 style="margin:5px 0">K2,000</h2>7 days unlimited
-</div>
-
-<div class="plan" onclick="selectPlan('Monthly - K5,000', this)">
-<b>Monthly VIP</b><br><h2 style="margin:5px 0">K5,000</h2>30 days unlimited - MOST POPULAR
-</div>
-
-<div class="plan" onclick="selectPlan('3 Months Launch Offer - K10,000', this)">
-<b>🔥 3 Months Launch Offer</b><br><h2 style="margin:5px 0">K10,000 ONE TIME</h2>90 days unlimited - Launch price locked for you!
-</div>
-
+<div class="plan selected" onclick="selectPlan('Weekly - K2,000', this)"><b>Weekly VIP</b><br><h2 style="margin:5px 0">K2,000</h2>7 days unlimited</div>
+<div class="plan" onclick="selectPlan('Monthly - K5,000', this)"><b>Monthly VIP</b><br><h2 style="margin:5px 0">K5,000</h2>30 days unlimited - MOST POPULAR</div>
+<div class="plan" onclick="selectPlan('3 Months Launch Offer - K10,000', this)"><b>🔥 3 Months Launch Offer</b><br><h2 style="margin:5px 0">K10,000 ONE TIME</h2>90 days unlimited</div>
 <div class="box">
 <b>HOW TO PAY - MALAWI:</b><br><br>
-<b>TNM Mpamba:</b><br>0886702139<br>Name: Whosayn Twaha<br><br>
-<b>Airtel Money:</b><br>0982113701<br>Name: Whosayn Twaha<br><br>
-Send to EITHER number, then upload screenshot HERE in the app. Vybz Team will APPROVE you in the app.
+<b>TNM Mpamba:</b>
+<div class="payRow"><span><b class="bigName">WHOSAYN TWAHA</b><br>0886702139</span><button type="button" class="copyBtn" onclick="copyNum('0886702139')">COPY</button></div>
+<br><b>Airtel Money:</b>
+<div class="payRow"><span><b class="bigName">WHOSAYN TWAHA</b><br>0982113701</span><button type="button" class="copyBtn" onclick="copyNum('0982113701')">COPY</button></div>
+<br>Send to EITHER number, then upload proof HERE.
 </div>
-
 <div class="box">
 <b>1. HOW DID YOU PAY?</b>
 <div style="display:flex;gap:10px;margin-top:10px">
@@ -49,77 +43,56 @@ Send to EITHER number, then upload screenshot HERE in the app. Vybz Team will AP
 <button type="button" class="methodBtn" id="btnAirtel" onclick="selectMethod('Airtel Money - 0982113701','btnAirtel')">Airtel Money</button>
 </div>
 <b style="display:block;margin-top:15px">2. YOUR NAME:</b>
-<input id="userName" placeholder="Type your name as on Mpamba / Airtel">
+<input id="userName" placeholder="Your name">
 <b style="display:block;margin-top:10px">3. NUMBER YOU SENT FROM:</b>
-<input id="senderNumber" placeholder="e.g. 088xxxxxxx - your Mpamba/Airtel number">
-<b style="display:block;margin-top:10px">4. TRANSACTION ID / REFERENCE:</b>
-<input id="txnId" placeholder="e.g. TXN123456 - from your SMS">
-<b style="display:block;margin-top:10px">5. UPLOAD PROOF SCREENSHOT:</b>
+<input id="senderNumber" placeholder="e.g. 088xxxxxxx">
+<b style="display:block;margin-top:10px">4. TRANSACTION ID:</b>
+<input id="txnId" placeholder="e.g. TXN123456 from SMS">
+<b style="display:block;margin-top:10px">5. UPLOAD PROOF:</b>
 <input type="file" id="proofFile" accept="image/*" onchange="showPreview(event)">
 <img id="preview">
 </div>
-
-<button id="sendBtn" onclick="sendProof()">I HAVE PAID - SEND PROOF IN APP ✅</button>
-
-<div id="doneBox" class="success">
-<b>✅ PROOF SENT!</b><br><br>
-Your proof is now in the app.<br>
-Wait for Boss to APPROVE you in Admin Panel.<br>
-Check back in a few minutes.
-</div>
-
+<button id="sendBtn" onclick="sendProof()">I HAVE PAID - SEND PROOF TO CLOUD ✅</button>
+<div id="doneBox" class="success"><b>✅ PROOF SENT TO CLOUD!</b><br><br>Boss will APPROVE you from Admin Panel.<br>Check back in a few minutes.</div>
 <p><a href="index.html" style="color:gold">← Back to Home</a></p>
 </div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAcNs2UdpGCZYXSquuwMk2ze3odWd36oP0",
+  authDomain: "malawi-love-sa.firebaseapp.com",
+  databaseURL: "https://malawi-love-sa-default-rtdb.firebaseio.com",
+  projectId: "malawi-love-sa",
+  storageBucket: "malawi-love-sa.firebasestorage.app",
+  messagingSenderId: "44621212737",
+  appId: "1:44621212737:web:15daa656f79505d3eaeac0"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 let chosen = 'Weekly - K2,000';
 let chosenMethod = 'TNM Mpamba - 0886702139';
 let proofImage = '';
-function selectPlan(name, el){
-  chosen = name;
-  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
-  el.classList.add('selected');
-}
-function selectMethod(name, btnId){
-  chosenMethod = name;
-  document.querySelectorAll('.methodBtn').forEach(b=>b.classList.remove('selected'));
-  document.getElementById(btnId).classList.add('selected');
-}
-function showPreview(e){
-  let file = e.target.files[0];
-  if(!file) return;
-  let reader = new FileReader();
-  reader.onload = function(ev){
-    proofImage = ev.target.result;
-    let img = document.getElementById('preview');
-    img.src = proofImage;
-    img.style.display = 'block';
-  };
-  reader.readAsDataURL(file);
-}
-function sendProof(){
+window.copyNum = (n)=>{ navigator.clipboard.writeText(n); alert('Copied: '+n+' - Send to WHOSAYN TWAHA'); };
+window.selectPlan = (name, el)=>{ chosen=name; document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected')); el.classList.add('selected'); };
+window.selectMethod = (name, btnId)=>{ chosenMethod=name; document.querySelectorAll('.methodBtn').forEach(b=>b.classList.remove('selected')); document.getElementById(btnId).classList.add('selected'); };
+window.showPreview = (e)=>{ let file=e.target.files[0]; if(!file) return; let img=new Image(); let reader=new FileReader(); reader.onload=(ev)=>{ img.onload=()=>{ let canvas=document.createElement('canvas'); let max=800; let scale=Math.min(1, max/img.width); canvas.width=img.width*scale; canvas.height=img.height*scale; let ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,canvas.width,canvas.height); proofImage=canvas.toDataURL('image/jpeg',0.6); let p=document.getElementById('preview'); p.src=proofImage; p.style.display='block'; }; img.src=ev.target.result; }; reader.readAsDataURL(file); };
+window.sendProof = async ()=>{
   let name = document.getElementById('userName').value.trim();
   let sender = document.getElementById('senderNumber').value.trim();
   let txn = document.getElementById('txnId').value.trim();
-  if(!name){ alert('Please type your name first dada'); return; }
-  if(!sender){ alert('Please type the number you sent FROM'); return; }
-  if(!txn){ alert('Please type your Transaction ID / Reference from SMS'); return; }
-  if(!proofImage){ alert('Please pick your payment screenshot first'); return; }
-  let btn = document.getElementById('sendBtn');
-  btn.disabled = true;
-  btn.innerText = 'SENDING...';
-  let all = JSON.parse(localStorage.getItem('vybz_vip_proofs') || '[]');
-  let all2 = JSON.parse(localStorage.getItem('vybz_vip_requests') || '[]');
-  let req = { name: name, plan: chosen, amount: chosen, method: chosenMethod, sender: sender, txn: txn, proof: proofImage, img: proofImage, time: new Date().toLocaleString(), date: new Date().toLocaleString(), status: 'pending', id: Date.now() };
-  all.push(req);
-  all2.push(req);
-  localStorage.setItem('vybz_vip_proofs', JSON.stringify(all));
-  localStorage.setItem('vybz_vip_requests', JSON.stringify(all2));
-  localStorage.setItem('vybz_my_vip_status', 'pending');
-  localStorage.setItem('vybz_my_vip_name', name);
-  document.getElementById('doneBox').style.display = 'block';
-  btn.innerText = '✅ PROOF SENT IN APP';
-  alert('Proof sent in app! Plan: '+chosen+' | '+chosenMethod+' | TXN: '+txn);
-}
+  if(!name) return alert('Please type your name first dada');
+  if(!sender) return alert('Please type the number you sent FROM');
+  if(!txn) return alert('Please type your Transaction ID from SMS');
+  if(!proofImage) return alert('Please pick your payment screenshot first');
+  let btn = document.getElementById('sendBtn'); btn.disabled=true; btn.innerText='SENDING TO CLOUD...';
+  try{
+    await addDoc(collection(db, 'vip_requests'), { name, plan: chosen, method: chosenMethod, sender, txn, proofImage, status: 'pending', country: 'Malawi', createdAt: serverTimestamp() });
+    document.getElementById('doneBox').style.display='block';
+    btn.innerText='✅ PROOF SENT TO CLOUD';
+    alert('Proof sent to Cloud! Plan: '+chosen+' | TXN: '+txn);
+  }catch(err){ console.error(err); alert('Cloud error: '+err.message); btn.disabled=false; btn.innerText='I HAVE PAID - SEND PROOF TO CLOUD ✅'; }
+};
 </script>
 </body>
 </html>
