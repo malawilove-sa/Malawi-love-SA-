@@ -70,6 +70,9 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+// Supabase - same as index.html so Admin can see it
+const SUPA_URL = "https://cotocofslfhcmeyklzrb.supabase.co";
+const SUPA_KEY = "sb_publishable_1Pm9aAvMes7qoie_A4FVTw_yCwX9a_R";
 let chosen = 'Weekly - K2,000';
 let chosenMethod = 'TNM Mpamba - 0886702139';
 let proofImage = '';
@@ -86,12 +89,25 @@ window.sendProof = async ()=>{
   if(!txn) return alert('Please type your Transaction ID from SMS');
   if(!proofImage) return alert('Please pick your payment screenshot first');
   let btn = document.getElementById('sendBtn'); btn.disabled=true; btn.innerText='SENDING TO CLOUD...';
+  let data = { name, plan: chosen, method: chosenMethod, sender, txn, proofImage, status: 'pending', country: 'Malawi', createdAt: new Date().toISOString() };
+  let ok = false; let errMsg = '';
+  // 1. Try Firebase (old way)
+  try{ await addDoc(collection(db, 'vip_requests'), { ...data, createdAt: serverTimestamp() }); ok = true; }catch(e){ errMsg += 'Firebase: '+e.message+' '; console.error(e); }
+  // 2. Try Supabase (new way - same cloud as Admin)
   try{
-    await addDoc(collection(db, 'vip_requests'), { name, plan: chosen, method: chosenMethod, sender, txn, proofImage, status: 'pending', country: 'Malawi', createdAt: serverTimestamp() });
+    let r = await fetch(SUPA_URL + "/rest/v1/vip_requests", { method:"POST", headers:{ "apikey": SUPA_KEY, "Authorization":"Bearer "+SUPA_KEY, "Content-Type":"application/json", "Prefer":"return=minimal" }, body: JSON.stringify({ name, plan: chosen, method: chosenMethod, sender, txn, proof_image: proofImage, status: 'pending', country: 'Malawi' }) });
+    if(r.ok) ok = true; else { let t = await r.text(); errMsg += 'Supabase: '+t+' '; }
+  }catch(e){ errMsg += 'Supabase: '+e.message+' '; console.error(e); }
+  // 3. Backup in this phone too
+  try{ let arr = JSON.parse(localStorage.getItem('vip_proofs_backup')||'[]'); arr.push(data); localStorage.setItem('vip_proofs_backup', JSON.stringify(arr)); }catch(e){}
+  if(ok){
     document.getElementById('doneBox').style.display='block';
     btn.innerText='✅ PROOF SENT TO CLOUD';
     alert('Proof sent to Cloud! Plan: '+chosen+' | TXN: '+txn);
-  }catch(err){ console.error(err); alert('Cloud error: '+err.message); btn.disabled=false; btn.innerText='I HAVE PAID - SEND PROOF TO CLOUD ✅'; }
+  } else {
+    alert('Cloud error: '+errMsg+' - Please send screenshot on WhatsApp to Boss');
+    btn.disabled=false; btn.innerText='I HAVE PAID - SEND PROOF TO CLOUD ✅';
+  }
 };
 </script>
 </body>
