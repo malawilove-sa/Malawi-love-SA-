@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,15 +10,18 @@ img{width:100%;border-radius:10px;border:2px solid gold;margin-top:10px}
 button{padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:10px;width:48%}
 .approve{background:#2ecc71;color:#fff}
 .reject{background:#e74c3c;color:#fff}
+.refresh{background:gold;color:#000;width:100%;font-size:16px}
 </style>
 </head>
 <body>
 <h1 style="text-align:center;color:gold">👑 VYBZ ADMIN 👑</h1>
 <p style="text-align:center">Approve = Person becomes VIP AUTOMATICALLY</p>
+<button class="refresh" onclick="load()">🔄 REFRESH PROOFS FROM CLOUD</button>
+<p id="debug" style="text-align:center;color:#aaa;font-size:13px">Loading...</p>
 <div id="list"><p style="text-align:center">Loading from Cloud...</p></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAcNs2UdpGCZYXSquuwMk2ze3odWd36oP0",
   authDomain: "malawi-love-sa.firebaseapp.com",
@@ -32,37 +35,50 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 async function load(){
-  let q = query(collection(db,'vip_requests'), orderBy('createdAt','desc'));
-  let snap = await getDocs(q);
-  let html = '';
-  snap.forEach(d=>{
-    let r = d.data();
-    if(r.status !== 'pending') return;
-    html += `<div class="card">
-      <b style="color:gold;font-size:18px">${r.name}</b><br>
-      Plan: <b>${r.plan}</b><br>
-      Method: ${r.method}<br>
-      Sent From: <b>${r.sender}</b><br>
-      TXN: <b>${r.txn}</b><br>
-      <img src="${r.proofImage}">
-      <div style="display:flex;justify-content:space-between">
-      <button class="approve" onclick="approve('${d.id}','${r.sender}','${r.name}','${r.plan}')">✅ APPROVE - MAKE VIP</button>
-      <button class="reject" onclick="reject('${d.id}')">❌ REJECT</button>
-      </div>
-    </div>`;
-  });
-  document.getElementById('list').innerHTML = html || '<p style="text-align:center">No pending requests. Market is quiet.</p>';
+  document.getElementById('debug').innerText = 'Loading from Cloud...';
+  document.getElementById('list').innerHTML = '<p style="text-align:center">Loading...</p>';
+  try{
+    let snap = await getDocs(collection(db,'vip_requests'));
+    document.getElementById('debug').innerText = 'Found ' + snap.size + ' total requests in Cloud';
+    let html = '';
+    let countPending = 0;
+    snap.forEach(d=>{
+      let r = d.data();
+      let status = r.status || 'pending';
+      let badge = status === 'pending' ? '🟡 PENDING' : status === 'approved' ? '🟢 APPROVED' : '🔴 REJECTED';
+      if(status === 'pending') countPending++;
+      html += `<div class="card">
+        <b style="color:gold;font-size:18px">${r.name || 'No Name'}</b> - ${badge}<br>
+        Plan: <b>${r.plan || ''}</b><br>
+        Method: ${r.method || ''}<br>
+        Sent From: <b>${r.sender || ''}</b><br>
+        TXN: <b>${r.txn || ''}</b><br>
+        Country: ${r.country || ''}<br>
+        ${r.proofImage ? `<img src="${r.proofImage}">` : '<p>No image</p>'}
+        ${status === 'pending' ? `<div style="display:flex;justify-content:space-between">
+        <button class="approve" onclick="approve('${d.id}','${r.sender}','${(r.name||'').replace(/'/g,'')}','${r.plan}')">✅ APPROVE - MAKE VIP</button>
+        <button class="reject" onclick="reject('${d.id}')">❌ REJECT</button>
+        </div>` : '<p style="color:#aaa">Already ' + status + '</p>'}
+      </div>`;
+    });
+    document.getElementById('debug').innerText = 'Found ' + snap.size + ' total | ' + countPending + ' pending';
+    document.getElementById('list').innerHTML = html || '<p style="text-align:center">No requests at all in Cloud. Tell member to send again.</p>';
+  }catch(e){
+    document.getElementById('debug').innerText = 'ERROR: ' + e.message;
+    document.getElementById('list').innerHTML = '<p style="text-align:center;color:red">Cloud error: ' + e.message + '<br>Check Firebase Rules - must allow read.</p>';
+    console.error(e);
+  }
 }
+window.load = load;
 window.approve = async (id, phone, name, plan)=>{
   if(!confirm('Make '+name+' ('+phone+') VIP for '+plan+' ?')) return;
+  let p = (plan||'').toLowerCase();
   let days = 7;
-  if(plan.includes('Monthly')) days = 30;
-  if(plan.includes('3 Months')) days = 90;
+  if(p.includes('monthly') || p.includes('month')) days = 30;
+  if(p.includes('3 month')) days = 90;
   let expiry = new Date(); expiry.setDate(expiry.getDate()+days);
-  // 1. Mark request approved
   await updateDoc(doc(db,'vip_requests',id), {status:'approved'});
-  // 2. AUTO VIP - Save by PHONE NUMBER (login key)
-  let cleanPhone = phone.replace(/\s/g,'');
+  let cleanPhone = (phone||'').replace(/\s/g,'');
   await setDoc(doc(db,'vip_users', cleanPhone), { phone: cleanPhone, name: name, plan: plan, expiry: expiry.toISOString(), approvedAt: new Date().toISOString(), status:'active' });
   alert('✅ '+name+' is now VIP until '+expiry.toDateString());
   load();
