@@ -274,6 +274,7 @@ window.rejectVIPProof = async function(i){
   var p=(window._cloudProofs||[])[i]; if(!p) return;
   try{ await deleteDoc(doc(db,'vip_requests', p.id)); loadVIPProofs(); }catch(e){ alert(e.message); }
 };
-</script>
+function loadVIPProofs(){let p=JSON.parse(localStorage.getItem('vipProofs')||'[]');let el=document.getElementById('vipProofsList');if(!el) return;if(p.length==0){el.innerHTML='No proofs yet';return;}el.innerHTML=p.map((x,i)=>'<div style="border:1px solid #ddd;padding:8px;margin:5px;border-radius:8px"><b>'+(x.name||'Member')+'</b><br>'+(x.phone||'')+'<br><img src="'+(x.img||x.proof||'')+'" style="width:100%;border-radius:8px;margin-top:5px"></div>').join('');}
+function deleteVIPProofs(){if(confirm('Delete all VIP proofs?')){localStorage.removeItem('vipProofs');document.getElementById('vipProofsList').innerHTML='No proofs yet';}}/script>
 </body>
   </html>
