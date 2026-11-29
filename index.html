@@ -284,7 +284,7 @@ window.loadVIPProofs = async function(){
     if(arr.length==0){ el.innerHTML='No proofs yet'; return; }
     el.innerHTML=arr.map((x,i)=>'<div style="border:1px solid #ddd;padding:8px;margin:5px;border-radius:8px"><b>'+(x.name||'Member')+'</b><br>Plan: '+(x.plan||'')+'<br>Sender: '+(x.sender||x.phone||'')+'<br>TXN: '+(x.txn||'')+'<br>Method: '+(x.method||'')+'<br>'+(x.proofImage?'<img src="'+x.proofImage+'" style="width:100%;border-radius:8px;margin-top:5px">':'')+'<br><button onclick="approveVIPProof('+i+')" style="background:#2ecc71;color:#fff;padding:10px;border:none;border-radius:8px;width:48%">✅ APPROVE</button> <button onclick="rejectVIPProof('+i+')" style="background:#e74c3c;color:#fff;padding:10px;border:none;border-radius:8px;width:48%">❌ REJECT</button></div>').join('');
   }catch(e){ el.innerHTML='Cloud error: '+e.message; }
-};let el=document.getElementById('vipProofsList');if(!el) return;if(p.length==0){el.innerHTML='No proofs yet';return;}el.innerHTML=p.map((x,i)=>'<div style="border:1px solid #ddd;padding:8px;margin:5px;border-radius:8px"><b>'+(x.name||'Member')+'</b><br>'+(x.phone||'')+'<br><img src="'+(x.img||x.proof||'')+'" style="width:100%;border-radius:8px;margin-top:5px"></div>').join('');}
+};let el=document.getElementById('vipProofsList')
 function deleteVIPProofs(){if(confirm('Delete all VIP proofs?')){localStorage.removeItem('vipProofs');document.getElementById('vipProofsList').innerHTML='No proofs yet';}}/script>
 </body>
   </html>
