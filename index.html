@@ -343,6 +343,38 @@ window.loadVIPProofs = async function(){
   }catch(e){ el.innerHTML='Cloud error: '+e.message; }
 };
 function deleteVIPProofs(){if(confirm('Delete all VIP proofs?')){localStorage.removeItem('vipProofs');document.getElementById('vipProofsList').innerHTML='No proofs yet';}}
-</script>
+// --- VIP PROOFS FIX - reads from Supabase ---
+async function loadVIPProofs(){
+  let box = document.getElementById('vipProofsList');
+  if(!box) return;
+  box.innerHTML = 'Loading proofs...';
+  try{
+    let r = await fetch(U + "/rest/v1/vip_requests?select=*&order=created_at.desc", { headers:{ "apikey": K, "Authorization":"Bearer "+K } });
+    let data = await r.json();
+    if(!data || !data.length){ box.innerHTML = '<p style="color:#888">No proofs yet. New proofs will show here.</p>'; return; }
+    box.innerHTML = data.map(p => `
+      <div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin:8px 0;background:#fff;text-align:left">
+        <b>${p.name||''}</b> - ${p.plan||''}<br>
+        <small>${p.method||''} | From: ${p.sender||''} | TXN: <b>${p.txn||''}</b> | ${p.status||'pending'}</small><br>
+        ${p.proof_image ? `<img src="${p.proof_image}" style="width:100%;max-width:300px;border-radius:10px;margin-top:8px">` : ''}
+        <br><button class="btn pink" onclick="approveVIP('${p.txn||''}','${p.sender||''}')">✅ APPROVE VIP</button>
+      </div>`).join('');
+  }catch(e){ box.innerHTML = 'Error: '+e.message; }
+}
+async function approveVIP(txn, sender){
+  if(!confirm('Approve VIP for TXN '+txn+' ?')) return;
+  try{
+    await fetch(U + "/rest/v1/vip_requests?txn=eq."+txn, { method:"PATCH", headers:{ "apikey": K, "Authorization":"Bearer "+K, "Content-Type":"application/json" }, body: JSON.stringify({ status:'approved' }) });
+    // also try to mark profile as VIP by phone/sender
+    await fetch(U + "/rest/v1/"+TABLE+"?phone=eq."+sender, { method:"PATCH", headers:{ "apikey": K, "Authorization":"Bearer "+K, "Content-Type":"application/json" }, body: JSON.stringify({ is_vip:true, vip_plan:'VIP' }) });
+    alert('Approved! Tell user to log out and log in again.');
+    loadVIPProofs();
+  }catch(e){ alert('Approve error: '+e.message); }
+}
+async function deleteVIPProofs(){
+  if(!confirm('Delete ALL proofs?')) return;
+  await fetch(U + "/rest/v1/vip_requests?status=neq.deleted", { method:"DELETE", headers:{ "apikey": K, "Authorization":"Bearer "+K } });
+  loadVIPProofs();
+}/script>
 </body>
 </html>
