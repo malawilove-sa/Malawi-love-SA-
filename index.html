@@ -365,6 +365,7 @@ async function deleteVIPProofs(){
   if(!confirm('Delete ALL proofs?')) return;
   await fetch(U + "/rest/v1/vip_requests?status=neq.deleted", { method:"DELETE", headers:{ "apikey": K, "Authorization":"Bearer "+K } });
   loadVIPProofs();
-}/script>
+}function sS(){document.getElementById('sF').classList.remove('hidden');document.getElementById('lF').classList.add('hidden');document.getElementById('tS').className='tab-on';document.getElementById('tL').className='';}
+function sL(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');document.getElementById('tS').className='';document.getElementById('tL').className='tab-on';}</script>
 </body>
 </html>
