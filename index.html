@@ -365,5 +365,8 @@ async function deleteVIPProofs(){
   loadVIPProofs();
 }function sS(){document.getElementById('sF').classList.remove('hidden');document.getElementById('lF').classList.add('hidden');document.getElementById('tS').className='tab-on';document.getElementById('tL').className='';}
 function sL(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');document.getElementById('tS').className='';document.getElementById('tL').className='tab-on';}setTimeout(function(){document.querySelectorAll('*').forEach(function(e){if(e.textContent.trim()==='Log In'&&e.children.length===0){e.onclick=function(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');}}if(e.textContent.trim()==='Create Account'&&e.children.length===0){e.onclick=function(){document.getElementById('sF').classList.remove('hidden');document.getElementById('lF').classList.add('hidden');}}});},500);function showTab(t){document.getElementById('sF').classList.toggle('hidden',t!=='create');document.getElementById('lF').classList.toggle('hidden',t!=='login');document.getElementById('createTab').classList.toggle('active',t==='create');document.getElementById('loginTab').classList.toggle('active',t==='login');}</script>
-</body>
+<script>
+document.getElementById('loginTab').onclick=function(){document.getElementById('sF').style.display='none';document.getElementById('lF').style.display='block';};
+document.getElementById('createTab').onclick=function(){document.getElementById('sF').style.display='block';document.getElementById('lF').style.display='none';};
+</script>/body>
 </html>
