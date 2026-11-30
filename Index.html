@@ -213,3 +213,62 @@ async function likeUser(phone,name){
   else{toast("❤️ You liked "+name);}
   loadLikes();
 }
+// === CHAT ===
+async function openChat(phone,name){
+  if(!me){toast("Create account / Log In to chat ❤️");return;}
+  currentChat=phone;currentChatName=name;
+  document.getElementById('chatBox').innerHTML='<h3>💬 '+name+'</h3><div id="msgs" style="max-height:300px;overflow-y:auto;background:#fff;padding:10px;border-radius:12px;margin:10px 0"></div><div style="display:flex;gap:6px"><input id="chatInput" placeholder="Type message..." style="flex:1"><button onclick="sendMsg()" style="background:#E63946;color:#fff;border:0;padding:10px 16px;border-radius:20px;font-weight:800">Send</button></div><button onclick="closeChat()" style="background:none;border:0;color:#999;margin-top:8px">← Back to Discover</button>';
+  document.getElementById('chatIn').innerHTML='';
+  await loadChat();
+  if(window.pollTimer)clearInterval(window.pollTimer);
+  window.pollTimer=setInterval(loadChat,3000);
+}
+function closeChat(){if(window.pollTimer)clearInterval(window.pollTimer);currentChat=null;document.getElementById('chatBox').innerHTML='';render();renderMatches();}
+async function sendMsg(){
+  let inp=document.getElementById('chatInput');let text=inp.value.trim();
+  if(!text||!currentChat||!me)return;inp.value="";
+  await q("love_messages","POST",{sender_phone:me.phone,receiver_phone:currentChat,text:text,seen:false,sender_name:me.name,receiver_name:currentChatName});
+  await loadChat();
+}
+async function loadChat(){
+  if(!currentChat||!me)return;
+  let d=await q("love_messages?or=(and(sender_phone.eq."+encodeURIComponent(me.phone)+",receiver_phone.eq."+encodeURIComponent(currentChat)+"),and(sender_phone.eq."+encodeURIComponent(currentChat)+",receiver_phone.eq."+encodeURIComponent(me.phone)+"))&order=created_at.asc&limit=200");
+  let box=document.getElementById('msgs');if(!box)return;
+  if(!Array.isArray(d)||!d.length){box.innerHTML="<p style='text-align:center;color:#888'>Say Hi to "+currentChatName+" ❤️<br>Be kind, be real.</p>";return;}
+  box.innerHTML=d.map(m=>"<div style='background:"+(m.sender_phone===me.phone?"#E63946;color:#fff;margin-left:30px":"#F1F1F1;margin-right:30px")+"';padding:8px 12px;border-radius:16px;margin-bottom:6px;font-size:14px'>"+(m.text||"").replace(/</g,"&lt;")+"</div>").join("");
+  box.scrollTop=box.scrollHeight;
+}
+
+// === VIEWS / BOTTOM NAV ===
+function showView(v){
+  if(v==='Discover'){closeChat();document.getElementById('app').scrollIntoView({behavior:'smooth'});}
+  if(v==='Matches'){document.getElementById('conList').scrollIntoView({behavior:'smooth'});loadLikes();}
+  if(v==='Messages'){toast("Tap 💬 Say Hi on any person to chat");}
+  if(v==='Profile'){
+    if(!me){toast("Log In first");return;}
+    let p=prompt("About Me - update your bio:",me.about||"");
+    if(p!==null){me.about=p;localStorage.setItem('ml_user',JSON.stringify(me));q(TABLE+"?phone=eq."+encodeURIComponent(me.phone),"PATCH",{about:p}).then(()=>{toast("Profile saved ✅");load();});}
+    let c=prompt("City:",me.city||"Durban");
+    if(c){me.city=c;localStorage.setItem('ml_user',JSON.stringify(me));q(TABLE+"?phone=eq."+encodeURIComponent(me.phone),"PATCH",{city:c}).then(()=>{load();});}
+  }
+}
+
+// === AUTO LOGIN + START ===
+function checkSaved(){
+  let s=localStorage.getItem('ml_user');
+  if(s){try{me=JSON.parse(s);showApp();}catch(e){}}
+}
+checkSaved();
+load();
+if(me)loadLikes();
+
+// === ADMIN - Boss Only ===
+function isAdmin(){if(!me||!me.phone)return false;let p=cp(me.phone);return ADMIN_PHONES.includes(p);}
+async function loadAdmin(){
+  if(!isAdmin()){toast("Admin only for Boss");return;}
+  let members=await q(TABLE+"?select=*&order=created_at.desc&limit=200");
+  alert("👑 ADMIN - Total Members: "+(members.length||0)+"\\nMen: "+members.filter(m=>m.gender==="Male").length+"\\nWomen: "+members.filter(m=>m.gender==="Female").length);
+}
+</script>
+</body>
+</html>
