@@ -114,3 +114,102 @@ const K="sb_publishable_1Pm9aAvMes7qoie_A4FVTw_yCwX9a_R";
 const TABLE="love_profiles";
 const ADMIN_PHONES=["0683015925","683015925","+27683015925","0683015920"];
 </script>
+let me=null, all=[], myLikes=new Set(), matches=[], likedMe=[], signupPhotos=[], currentChat=null, currentChatName="";
+
+function cp(p){return (p||"").replace(/\s+/g,"").trim();}
+function clean(v,f){v=(v||"").toString().trim();if(!v||v==="null"||v==="undefined")return f;return v;}
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4000);}
+
+function showSignup(){document.getElementById('sF').classList.remove('hide');document.getElementById('lF').classList.add('hide');document.getElementById('tS').classList.add('active');document.getElementById('tL').classList.remove('active');}
+function showLogin(){document.getElementById('sF').classList.add('hide');document.getElementById('lF').classList.remove('hide');document.getElementById('tS').classList.remove('active');document.getElementById('tL').classList.add('active');}
+showSignup();
+
+async function q(path,method,body){let r=await fetch(U+"/rest/v1/"+path,{method:method||"GET",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"return=representation"},body:body?JSON.stringify(body):null});let t=await r.text();try{return JSON.parse(t);}catch(e){return {message:t};}}
+
+function compress(file){return new Promise(res=>{let rd=new FileReader();rd.onload=ev=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let max=500;let w=im.width,h=im.height;if(w>max){h=h*max/w;w=max;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',0.7));};im.src=ev.target.result;};rd.readAsDataURL(file);});}
+function getPhotos(u){let arr=[];if(u.photo)arr.push(u.photo);if(u.photo2)arr.push(u.photo2);return arr.filter(x=>x&&x.length>10);}
+
+async function su(){
+  let name=document.getElementById('sn').value.trim();
+  let dob=document.getElementById('dob').value;
+  let gender=document.getElementById('gen').value;
+  let loc=document.getElementById('loc').value;
+  let city=document.getElementById('city').value.trim()||loc;
+  let phone=cp(document.getElementById('phone').value);
+  let about=document.getElementById('ab').value.trim()||"Looking for something real ❤️";
+  let em=document.getElementById('em').value.trim();
+  let pw=document.getElementById('pw').value;
+  if(!name||!gender||!loc||!phone||!em||pw.length<4){toast("Fill all fields - password min 4");return;}
+  let age=dob?new Date().getFullYear()-new Date(dob).getFullYear():"";
+  let d=await q(TABLE,"POST",{name:name,age:age,gender:gender,looking:loc,city:city,phone:phone,about:about,email:em,password:pw});
+  if(d&&d[0]){me=d[0];localStorage.setItem('ml_user',JSON.stringify(me));toast("Welcome to Malawi Love SA ❤️ "+name);showApp();load();}
+  else{toast("Phone or Email already used - try Log In");}
+}
+
+async function si(){
+  let em=document.getElementById('lem').value.trim();
+  let pw=document.getElementById('lpw').value;
+  let d=await q(TABLE+"?email=eq."+encodeURIComponent(em)+"&password=eq."+encodeURIComponent(pw)+"&limit=1");
+  if(d&&d[0]){me=d[0];localStorage.setItem('ml_user',JSON.stringify(me));toast("Welcome back ❤️ "+me.name);showApp();load();}
+  else{toast("Wrong email or password");}
+}
+
+function showApp(){
+  document.getElementById('authCard').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  document.getElementById('mn').textContent=me.name;
+  document.getElementById('mi').textContent="📍 "+me.city+" • "+me.gender;
+}
+
+async function load(){
+  try{
+    let d=await q(TABLE+"?select=*&order=created_at.desc&limit=200");
+    if(Array.isArray(d)){all=d;render();loadLikes();}
+  }catch(e){toast("Check internet");}
+}
+
+function render(){
+  let qq=(document.getElementById('q')?.value||"").toLowerCase();
+  let fc=document.getElementById('fc')?.value||"";
+  let h="",shown=0;
+  all.forEach(u=>{
+    if(me&&u.id===me.id)return;
+    let name=clean(u.name,"Malawi Member"),city=clean(u.city,"Durban"),age=clean(u.age,""),about=clean(u.about,"Looking for something real ❤️");
+    if(qq&&!name.toLowerCase().includes(qq)&&!city.toLowerCase().includes(qq))return;
+    if(fc&&u.looking!==fc&&city!==fc)return;
+    shown++;
+    let photos=getPhotos(u);
+    let photo=photos.length?'<img src="'+photos[0]+'" style="width:70px;height:70px;object-fit:cover;border-radius:50%">':'<div style="width:70px;height:70px;background:#FFE3E8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px">'+name.charAt(0).toUpperCase()+'</div>';
+    let liked=myLikes.has(u.phone);
+    h+='<div style="display:flex;gap:12px;background:#FFF5F7;padding:12px;border-radius:16px;margin-top:10px">'+photo+'<div style="flex:1"><b>'+name+', '+age+'</b> ✓<br><small>📍 '+city+'</small><p style="font-size:13px;color:#555;margin:6px 0">'+about.slice(0,70)+'</p><button onclick="likeUser(\''+u.phone+'\',\''+name.replace(/\'/g,"")+'\')" style="background:#FCE7F3;color:#E91E63;border:0;padding:8px 12px;border-radius:20px;font-weight:800">'+(liked?'❤️ Liked':'❤️ Like')+'</button> <button onclick="openChat(\''+u.phone+'\',\''+name.replace(/\'/g,"")+'\')" style="background:#E63946;color:#fff;border:0;padding:8px 12px;border-radius:20px;font-weight:800">💬 Say Hi</button></div></div>';
+  });
+  document.getElementById('grid').innerHTML=h||"<p style='text-align:center;color:#888'>No members yet. Be the first!</p>";
+  document.getElementById('noRes').textContent=shown?shown+" people near you":"";
+}
+
+async function loadLikes(){
+  if(!me)return;
+  let d=await q("love_likes?or=(liker_phone.eq."+me.phone+",liked_phone.eq."+me.phone+")&limit=200");
+  myLikes=new Set();likedMe=[];matches=[];
+  let byMe=new Set(), byThem=new Set();
+  if(Array.isArray(d))d.forEach(l=>{if(l.liker_phone===me.phone){myLikes.add(l.liked_phone);byMe.add(l.liked_phone);}else{byThem.add(l.liker_phone);likedMe.push(l);}});
+  byMe.forEach(p=>{if(byThem.has(p))matches.push(p);});
+  render();renderMatches();
+}
+
+function renderMatches(){
+  let h=matches.map(p=>{let u=all.find(x=>x.phone===p);let name=u?u.name:p;return '<div style="background:#FFF5F7;padding:10px;border-radius:12px;margin-top:8px"><b>'+name+' 🔥 MATCH!</b> <button onclick="openChat(\''+p+'\',\''+name.replace(/\'/g,"")+'\')" style="background:#E63946;color:#fff;border:0;padding:6px 12px;border-radius:20px;float:right">💬 Chat</button></div>';}).join("");
+  document.getElementById('conList').innerHTML=h||"";
+  document.getElementById('emptyMsg').innerHTML=matches.length?"":"<p style='color:#888;text-align:center'>No matches yet - Like people to match!</p>";
+}
+
+async function likeUser(phone,name){
+  if(!me){toast("Log In to Like ❤️");return;}
+  if(myLikes.has(phone)){toast("Already liked");return;}
+  await q("love_likes","POST",{liker_phone:me.phone,liked_phone:phone,liker_name:me.name,liked_name:name});
+  myLikes.add(phone);
+  let check=await q("love_likes?liker_phone=eq."+phone+"&liked_phone=eq."+me.phone+"&limit=1");
+  if(check&&check.length){toast("🔥 IT'S A MATCH with "+name+"!");}
+  else{toast("❤️ You liked "+name);}
+  loadLikes();
+}
