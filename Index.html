@@ -42,3 +42,75 @@ button.main:active{background:#C92A3A}
 <h1 style="margin:20px 0 0;font-size:28px;color:#111;letter-spacing:.5px">Malawi Love SA</h1>
 <p style="color:#666">For Malawians in Malawi & South Africa</p>
 </div>
+<p style="margin:0 0 30px;color:#666;font-size:15px">Connecting Malawians Everywhere</p>
+<button onclick="enterApp()" style="background:#E63946;color:#fff;padding:14px 40px;border:0;border-radius:30px;font-size:16px;font-weight:800">Enter App ❤️</button>
+<p style="margin-top:20px;font-size:12px;color:#999">Malawi • South Africa • Everywhere</p>
+</div>
+
+<script>
+function enterApp(){
+  document.getElementById('welcomeScreen').style.display='none';
+}
+</script>
+
+<div class="top"><div class="logo">Malawi Love <span>SA</span></div><div style="background:#FFE3E8;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#E63946">● Online</div></div>
+
+<div class="hero">
+<h1>Find Your Person ❤️</h1>
+<p>For Malawians in Malawi & South Africa</p>
+<span class="pill">🇲🇼 Malawi • 🇿🇦 South Africa</span>
+</div>
+
+<div class="wrap">
+<div class="card" id="authCard">
+<div class="tabs">
+<button id="tS" onclick="showSignup()">Create Account</button>
+<button id="tL" onclick="showLogin()">Log In</button>
+</div>
+
+<div id="sF">
+<input id="sn" placeholder="Full Name *">
+<input id="dob" type="date">
+<select id="gen"><option value="">Gender *</option><option>Female</option><option>Male</option></select>
+<select id="loc"><option value="">Where do you stay? *</option><option>South Africa</option><option>Malawi</option></select>
+<input id="city" placeholder="City - e.g. Durban, Joburg, Lilongwe">
+<input id="phone" placeholder="Phone - e.g. 082 XXX XXXX">
+<textarea id="ab" placeholder="About me - Tell them who you are ❤️"></textarea>
+<input id="em" type="email" placeholder="Email">
+<input id="pw" type="password" placeholder="Password - Min 4 characters">
+<button class="main" onclick="su()">Create Account ❤️</button>
+<p class="small">By joining you agree to be kind & respectful.</p>
+</div>
+
+<div id="lF" class="hide">
+<input id="lem" type="email" placeholder="Email">
+<input id="lpw" type="password" placeholder="Password">
+<button class="main" onclick="si()">Log In ❤️</button>
+<p class="small">Welcome back!</p>
+</div>
+</div>
+
+<div id="app" class="hide" style="margin-top:14px">
+<div class="card"><h3>Welcome, <span id="mn"></span> ❤️</h3><p class="small" id="mi"></p></div>
+<div class="card" style="margin-top:12px"><h3>Discover People Near You</h3><input id="q" placeholder="Search name or city..." oninput="render()"><select id="fc" onchange="render()"><option value="">All Locations</option><option>South Africa</option><option>Malawi</option></select><div id="grid"></div><p class="small" id="noRes"></p></div>
+<div class="card" style="margin-top:12px"><h3>Your Matches ❤️</h3><div id="conList"></div><div id="emptyMsg"></div></div>
+<div class="card" style="margin-top:12px"><h3>Chat</h3><div id="chatBox"></div><div id="chatIn"></div></div>
+</div>
+</div>
+
+<p style="text-align:center;font-size:12px;color:#999;margin-top:20px">Malawi Love SA • Made with ❤️ for Malawians in SA • Likes • Matches • Chat</p>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;z-index:20">
+<button onclick="showView('Discover')" style="border:0;background:none;font-weight:800;color:#E63946">❤️ Discover</button>
+<button onclick="showView('Matches')" style="border:0;background:none;font-weight:800">💌 Matches</button>
+<button onclick="showView('Messages')" style="border:0;background:none;font-weight:800">💬 Messages</button>
+<button onclick="showView('Profile')" style="border:0;background:none;font-weight:800">👤 Profile</button>
+</div>
+<div id="toast" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:99"></div>
+
+<script>
+const U="https://cotocofslfhcmeyklzrb.supabase.co";
+const K="sb_publishable_1Pm9aAvMes7qoie_A4FVTw_yCwX9a_R";
+const TABLE="love_profiles";
+const ADMIN_PHONES=["0683015925","683015925","+27683015925","0683015920"];
+</script>
