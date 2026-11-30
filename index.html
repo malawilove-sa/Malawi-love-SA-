@@ -366,6 +366,6 @@ async function deleteVIPProofs(){
   await fetch(U + "/rest/v1/vip_requests?status=neq.deleted", { method:"DELETE", headers:{ "apikey": K, "Authorization":"Bearer "+K } });
   loadVIPProofs();
 }function sS(){document.getElementById('sF').classList.remove('hidden');document.getElementById('lF').classList.add('hidden');document.getElementById('tS').className='tab-on';document.getElementById('tL').className='';}
-function sL(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');document.getElementById('tS').className='';document.getElementById('tL').className='tab-on';}</script>
+function sL(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');document.getElementById('tS').className='';document.getElementById('tL').className='tab-on';}setTimeout(function(){document.querySelectorAll('*').forEach(function(e){if(e.textContent.trim()==='Log In'&&e.children.length===0){e.onclick=function(){document.getElementById('sF').classList.add('hidden');document.getElementById('lF').classList.remove('hidden');}}if(e.textContent.trim()==='Create Account'&&e.children.length===0){e.onclick=function(){document.getElementById('sF').classList.remove('hidden');document.getElementById('lF').classList.add('hidden');}}});},500);</script>
 </body>
 </html>
