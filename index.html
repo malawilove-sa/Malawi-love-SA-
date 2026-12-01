@@ -270,5 +270,12 @@ async function loadAdmin(){
   alert("👑 ADMIN - Total Members: "+(members.length||0)+"\\nMen: "+members.filter(m=>m.gender==="Male").length+"\\nWomen: "+members.filter(m=>m.gender==="Female").length);
 }
 </script>
+    <script>
+setTimeout(function(){
+var s=document.getElementById('splash');
+if(s){s.style.display='none';}
+document.body.style.overflow='hidden';
+},3000);
+    </script>
 </body>
 </html>
